@@ -30,8 +30,6 @@
 #endif
 
 #include <base/Grabber.h>
-#include <base/GrabberWrapper.h>
-#include <base/HyperHdrManager.h>
 
 DetectionAutomatic::DetectionAutomatic() :
 	_log(Logger::getInstance("SIGNAL_AUTO")),
@@ -198,7 +196,8 @@ void DetectionAutomatic::calibration::buildPoints(QString _signature, int _width
 		for (int px = 0; px < 16; px++)
 		{
 			int x = std::min((int)std::max((width * (px / 2)) / 8 + (width * (1 + (px % 2))) / (8 * 3), 1), width - 1);
-			int y = std::min((int)std::max((height * py) / 10 + height * 0.05, 1.0), height - 1);
+			double base_y = (static_cast<double>(height) * py) / 10.0 + static_cast<double>(height) * 0.05;
+			int y = std::min((int)std::max(base_y, 1.0), height - 1);
 
 			calibrationPoint cp(x, y);
 

@@ -38,7 +38,7 @@
 
 #include <QStringList>
 #include <linalg.h>
-#include <concepts>
+#include <type_traits>
 #include <ostream>
 
 
@@ -279,26 +279,43 @@ namespace ColorSpaceMath
 		const std::vector<double2>& primaries,
 		bool truncate = false);
 
-	template<typename V>
-	concept FloatOrDouble3 =
-		std::same_as<V, float3> || std::same_as<V, double3>;
+template<typename T>
+struct is_float_or_double3 : std::false_type {};
 
-	template<typename V>
-	concept ByteOrInt3 =
-		std::same_as<V, byte3> || std::same_as<V, int3>;
+template<>
+struct is_float_or_double3<float3> : std::true_type {};
 
-	template<ByteOrInt3 OutVec, FloatOrDouble3 V>
-	constexpr OutVec round_to_0_255(const V& v)
-	{
-		using TypeIn = decltype(v.x);
-		using TypeOut = decltype(OutVec::x);
+template<>
+struct is_float_or_double3<double3> : std::true_type {};
 
-		return OutVec{
-			static_cast<TypeOut>(std::lround(std::clamp(v.x, TypeIn(0), TypeIn(255)))),
-			static_cast<TypeOut>(std::lround(std::clamp(v.y, TypeIn(0), TypeIn(255)))),
-			static_cast<TypeOut>(std::lround(std::clamp(v.z, TypeIn(0), TypeIn(255))))
-		};
-	}
+template<typename T>
+struct is_byte_or_int3 : std::false_type {};
+
+template<>
+struct is_byte_or_int3<byte3> : std::true_type {};
+
+template<>
+struct is_byte_or_int3<int3> : std::true_type {};
+
+template<typename T>
+constexpr bool is_float_or_double3_v = is_float_or_double3<T>::value;
+
+template<typename T>
+constexpr bool is_byte_or_int3_v = is_byte_or_int3<T>::value;
+
+template<typename OutVec, typename V,
+         typename std::enable_if_t<is_byte_or_int3_v<OutVec> && is_float_or_double3_v<V>, int> = 0>
+constexpr OutVec round_to_0_255(const V& v)
+{
+	using TypeIn = decltype(v.x);
+	using TypeOut = decltype(OutVec::x);
+
+	return OutVec{
+		static_cast<TypeOut>(std::lround(std::clamp(v.x, TypeIn(0), TypeIn(255)))),
+		static_cast<TypeOut>(std::lround(std::clamp(v.y, TypeIn(0), TypeIn(255)))),
+		static_cast<TypeOut>(std::lround(std::clamp(v.z, TypeIn(0), TypeIn(255))))
+	};
+}
 
 	int3 round(const double3& v);
 

@@ -5,7 +5,7 @@
 #endif
 
 #include <utils/FileUtils.h>
-#include <base/HyperHdrInstance.h>
+#include <utils/Macros.h>
 
 namespace FileUtils {
 
@@ -31,7 +31,7 @@ namespace FileUtils {
 		}
 
 		QTextStream in(&file);
-		
+
 		data = in.readAll();
 
 		file.close();

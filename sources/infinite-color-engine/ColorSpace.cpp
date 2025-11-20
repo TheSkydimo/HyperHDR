@@ -30,13 +30,13 @@
 #include <QStringList>
 #include <image/ColorRgb.h>
 #include <infinite-color-engine/ColorSpace.h>
-#include <numbers>
 
 using namespace linalg;
 using namespace aliases;
 
 namespace ColorSpaceMath
 {
+	constexpr double kPi = 3.14159265358979323846;
 	const std::map<PRIMARIES, std::vector<double2>> knownPrimaries = {
 				{
 					PRIMARIES::SRGB,
@@ -336,11 +336,11 @@ namespace ColorSpaceMath
 
 		if (h > 0)
 		{
-			h = (h / std::numbers::pi) * 180.0;
+			h = (h / kPi) * 180.0;
 		}
 		else
 		{
-			h = 360.0 - (std::abs(h) / std::numbers::pi) * 180.0;
+			h = 360.0 - (std::abs(h) / kPi) * 180.0;
 		}
 
 		return double3{ l, c, h };
@@ -353,7 +353,7 @@ namespace ColorSpaceMath
 		else if (lch.z < 360.0)
 			lch.z += 360.0;
 
-		double h = lch.z * std::numbers::pi / 180.0;
+		double h = lch.z * kPi / 180.0;
 
 		return double3{
 			lch.x,
@@ -444,7 +444,7 @@ namespace ColorSpaceMath
 		y = y - (y - x / (y * y)) / 3.0f;
 		return y;
 	}
-	
+
 	float3 linear_rgb_to_oklab(const float3& rgb)
 	{
 		float3 lms = mul(oklabM1, rgb);
@@ -466,7 +466,7 @@ namespace ColorSpaceMath
 		};
 		return mul(oklabInvM1, lms);
 	}
-	
+
 	float3 clamp_oklab_chroma_to_gamut(const float3& oklab)
 	{
 		float L = oklab.x;
@@ -549,8 +549,8 @@ namespace ColorSpaceMath
 			<< rgb_max_error.y * 255.0f << ", "
 			<< rgb_max_error.z * 255.0f << ")\n";
 
-		
-		std::cout << "-----------------------------------------\n";		
+
+		std::cout << "-----------------------------------------\n";
 		auto approx_equal = [](const float3& a, const float3& b, float tol = 1e-4f) {
 			for (int i = 0; i < 3; ++i) {
 				if (std::fabs(a[i] - b[i]) > tol) return false;

@@ -15,13 +15,7 @@
 #include <utils/InternalClock.h>
 #include <base/LedString.h>
 #include <linalg.h>
-
-
-template<typename T>
-concept IsFloatVec3 = std::same_as<T, linalg::vec<float, 3>>;
-
-template<typename T>
-concept IsUint8Vec3 = std::same_as<T, linalg::vec<uint8_t, 3>>;
+#include <type_traits>
 
 enum class CalibrationMode { None, Matrix, Lut };
 
@@ -110,7 +104,8 @@ public:
 	void setMinimalBacklight(float minimalLevel, bool coloreBacklight);
 	void applyMinimalBacklight(linalg::vec<float, 3>& color) const;
 
-	static constexpr linalg::vec<uint16_t, 3> srgbNonlinearToLinear(IsUint8Vec3 auto const& color)
+	template<typename Vec, typename std::enable_if_t<std::is_same_v<Vec, linalg::vec<uint8_t, 3>>, int> = 0>
+	static constexpr linalg::vec<uint16_t, 3> srgbNonlinearToLinear(const Vec& color)
 	{
 		return {
 			_srgb_uint8_to_linear_uint16_lut[color.x],
@@ -119,7 +114,8 @@ public:
 		};
 	}
 
-	static constexpr linalg::vec<float, 3> srgbNonlinearToLinear(IsFloatVec3 auto const& color)
+	template<typename Vec, typename std::enable_if_t<std::is_same_v<Vec, linalg::vec<float, 3>>, int> = 0>
+	static constexpr linalg::vec<float, 3> srgbNonlinearToLinear(const Vec& color)
 	{
 		linalg::vec<float, 3> result;
 		for (int i = 0; i < 3; ++i)
